@@ -1,58 +1,111 @@
-import React, { useState, useEffect, useRef, createContext, useContext, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Utensils, Heart, Building2, Users, MapPin, Clock, Camera, Send,
-  Search, Filter, Bell, CheckCircle2, Circle, Package, TrendingUp,
-  ChevronRight, X, Sun, Moon, Menu, LayoutDashboard, PlusCircle,
-  History, BarChart3, LogOut, Star, Truck, ListChecks, ShieldCheck,
-  ArrowRight, Sparkles, Leaf
-} from "lucide-react";
-import {
-  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip,
-  BarChart, Bar, CartesianGrid, PieChart, Pie, Cell
-} from "recharts";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FoodBridge — Connecting Surplus Food With Those Who Need It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; }
+  input:focus, textarea:focus { outline: none; }
+  ::selection { background: #E6F1E7; }
+  @keyframes fbFadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fbFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fbDash { to { stroke-dashoffset: 0; } }
+  @keyframes fbTravel { to { offset-distance: 100%; } }
+  .fb-fade-up { animation: fbFadeUp .6s ease both; }
+  .fb-fade-in { animation: fbFadeIn .35s ease both; }
+  @media (max-width: 860px) {
+    .fb-nav-links { display: none !important; }
+    .fb-hero-grid { grid-template-columns: 1fr !important; }
+    .fb-stats-grid { grid-template-columns: repeat(2,1fr) !important; }
+    .fb-steps-grid { grid-template-columns: repeat(2,1fr) !important; }
+    .fb-role-grid { grid-template-columns: repeat(2,1fr) !important; }
+    .fb-cards-grid { grid-template-columns: repeat(2,1fr) !important; }
+    .fb-cards-grid-2 { grid-template-columns: 1fr !important; }
+    .fb-analytics-grid { grid-template-columns: 1fr !important; }
+    .fb-form-grid { grid-template-columns: 1fr !important; }
+    .fb-sidebar-label { display: none !important; }
+    .fb-sidebar { width: 62px !important; padding-left: 8px !important; padding-right: 8px !important; }
+    .fb-hide-sm { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+
+const { useState, useEffect, useRef, createContext, useContext } = React;
 
 /* =========================================================
    DESIGN TOKENS
-   Display: Sora (geometric, rounded, confident)
-   Body: Inter (neutral, legible)
-   Utility/data: JetBrains Mono (stats, timestamps, chips)
-   Signature: the animated "bridge" arc in the hero — a
-   dotted route from a donor pin to a community pin with a
-   pulsing food-parcel dot travelling across it.
+   Display: Sora / Body: Inter / Utility: JetBrains Mono
+   Signature: animated "bridge" arc in the hero — a dotted
+   route from a donor pin to a community pin with a pulsing
+   food-parcel dot travelling across it.
    ========================================================= */
 
 const THEME = {
   light: {
-    bg: "#F4F8F4",
-    bgAlt: "#FFFFFF",
-    card: "rgba(255,255,255,0.72)",
-    cardSolid: "#FFFFFF",
-    border: "rgba(46,125,50,0.14)",
-    text: "#122015",
-    textMuted: "#5B6B5E",
-    green: "#2E7D32",
-    greenDark: "#1B5E20",
-    greenSoft: "#E6F1E7",
-    orange: "#FF9800",
-    orangeSoft: "#FFF1DC",
-    shadow: "0 12px 32px rgba(20,50,25,0.08)",
+    bg: "#F4F8F4", bgAlt: "#FFFFFF", card: "rgba(255,255,255,0.72)", cardSolid: "#FFFFFF",
+    border: "rgba(46,125,50,0.14)", text: "#122015", textMuted: "#5B6B5E",
+    green: "#2E7D32", greenDark: "#1B5E20", greenSoft: "#E6F1E7",
+    orange: "#FF9800", orangeSoft: "#FFF1DC", shadow: "0 12px 32px rgba(20,50,25,0.08)",
   },
   dark: {
-    bg: "#0E1712",
-    bgAlt: "#122019",
-    card: "rgba(24,38,30,0.72)",
-    cardSolid: "#152219",
-    border: "rgba(120,200,140,0.14)",
-    text: "#EAF3EB",
-    textMuted: "#94A79A",
-    green: "#4CAF50",
-    greenDark: "#81C784",
-    greenSoft: "#16261C",
-    orange: "#FFB74D",
-    orangeSoft: "#2A2013",
-    shadow: "0 16px 40px rgba(0,0,0,0.45)",
+    bg: "#0E1712", bgAlt: "#122019", card: "rgba(24,38,30,0.72)", cardSolid: "#152219",
+    border: "rgba(120,200,140,0.14)", text: "#EAF3EB", textMuted: "#94A79A",
+    green: "#4CAF50", greenDark: "#81C784", greenSoft: "#16261C",
+    orange: "#FFB74D", orangeSoft: "#2A2013", shadow: "0 16px 40px rgba(0,0,0,0.45)",
   },
+};
+
+/* =========================================================
+   TINY ICON SET (inline SVG — no external icon package needed)
+   ========================================================= */
+function Icon({ path, size = 18, color = "currentColor", fill = "none", strokeWidth = 2, viewBox = "0 0 24 24" }) {
+  return (
+    <svg width={size} height={size} viewBox={viewBox} fill={fill} stroke={color} strokeWidth={strokeWidth}
+      strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      {path}
+    </svg>
+  );
+}
+const I = {
+  utensils: (p) => <Icon {...p} path={<><path d="M3 2v7c0 1.1.9 2 2 2h1v11" /><path d="M6 2v6" /><path d="M9 2v6" /><path d="M18 2c-1.5 2-2 4-2 7s.5 5 2 7v6" /></>} />,
+  heart: (p) => <Icon {...p} path={<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />} />,
+  building: (p) => <Icon {...p} path={<><rect x="4" y="2" width="16" height="20" rx="1" /><path d="M9 22v-4h6v4M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1" /></>} />,
+  users: (p) => <Icon {...p} path={<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></>} />,
+  mapPin: (p) => <Icon {...p} path={<><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>} />,
+  clock: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>} />,
+  camera: (p) => <Icon {...p} path={<><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></>} />,
+  send: (p) => <Icon {...p} path={<><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></>} />,
+  search: (p) => <Icon {...p} path={<><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>} />,
+  bell: (p) => <Icon {...p} path={<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></>} />,
+  checkCircle: (p) => <Icon {...p} path={<><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></>} />,
+  circle: (p) => <Icon {...p} path={<circle cx="12" cy="12" r="10" />} />,
+  package: (p) => <Icon {...p} path={<><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></>} />,
+  trending: (p) => <Icon {...p} path={<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></>} />,
+  chevronRight: (p) => <Icon {...p} path={<polyline points="9 18 15 12 9 6" />} />,
+  sun: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="5" /><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" /></>} />,
+  moon: (p) => <Icon {...p} path={<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />} />,
+  layout: (p) => <Icon {...p} path={<><rect x="3" y="3" width="7" height="9" /><rect x="14" y="3" width="7" height="5" /><rect x="14" y="12" width="7" height="9" /><rect x="3" y="16" width="7" height="5" /></>} />,
+  plusCircle: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></>} />,
+  history: (p) => <Icon {...p} path={<><path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" /></>} />,
+  bar: (p) => <Icon {...p} path={<><line x1="12" y1="20" x2="12" y2="10" /><line x1="18" y1="20" x2="18" y2="4" /><line x1="6" y1="20" x2="6" y2="16" /></>} />,
+  logOut: (p) => <Icon {...p} path={<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>} />,
+  star: (p) => <Icon {...p} path={<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />} />,
+  truck: (p) => <Icon {...p} path={<><rect x="1" y="3" width="15" height="13" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></>} />,
+  shield: (p) => <Icon {...p} path={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />} />,
+  arrowRight: (p) => <Icon {...p} path={<><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>} />,
+  sparkles: (p) => <Icon {...p} path={<path d="M12 3l1.9 5.4L19 10l-5.1 1.6L12 17l-1.9-5.4L5 10l5.1-1.6L12 3z" />} />,
+  leaf: (p) => <Icon {...p} path={<><path d="M11 20A7 7 0 0 1 4 13c0-4 5-11 11-11 0 6-2 9-2 9s7 0 7 8a7 7 0 0 1-9 3z" /></>} />,
 };
 
 /* =========================================================
@@ -60,32 +113,32 @@ const THEME = {
    ========================================================= */
 
 const STATS = [
-  { label: "Meals Rescued", value: 48210, suffix: "+", icon: Utensils },
-  { label: "Kg Food Saved", value: 19340, suffix: "+", icon: Leaf },
-  { label: "Verified NGOs", value: 312, suffix: "", icon: ShieldCheck },
-  { label: "Restaurants Connected", value: 876, suffix: "", icon: Building2 },
+  { label: "Meals Rescued", value: 48210, suffix: "+", icon: I.utensils },
+  { label: "Kg Food Saved", value: 19340, suffix: "+", icon: I.leaf },
+  { label: "Verified NGOs", value: 312, suffix: "", icon: I.shield },
+  { label: "Restaurants Connected", value: 876, suffix: "", icon: I.building },
 ];
 
 const STEPS = [
-  { n: "01", title: "Register", desc: "Create an account as a donor or a verified receiving organization.", icon: Users },
-  { n: "02", title: "Verify Account", desc: "NGOs and homes go through a quick document verification step.", icon: ShieldCheck },
-  { n: "03", title: "Donate or Request", desc: "List surplus food, or browse what's available nearby right now.", icon: Package },
-  { n: "04", title: "Accept Request", desc: "Donor and recipient confirm quantity, timing, and pickup details.", icon: CheckCircle2 },
-  { n: "05", title: "Pickup & Delivery", desc: "Food moves within the hour, tracked from kitchen to doorstep.", icon: Truck },
+  { n: "01", title: "Register", desc: "Create an account as a donor or a verified receiving organization.", icon: I.users },
+  { n: "02", title: "Verify Account", desc: "NGOs and homes go through a quick document verification step.", icon: I.shield },
+  { n: "03", title: "Donate or Request", desc: "List surplus food, or browse what's available nearby right now.", icon: I.package },
+  { n: "04", title: "Accept Request", desc: "Donor and recipient confirm quantity, timing, and pickup details.", icon: I.checkCircle },
+  { n: "05", title: "Pickup & Delivery", desc: "Food moves within the hour, tracked from kitchen to doorstep.", icon: I.truck },
 ];
 
 const DONOR_DONATIONS = [
-  { id: "FB-1042", name: "Vegetable Biryani", type: "Veg", meals: 40, status: "Pending", time: "Prepared 6:30 PM · Expires 10:30 PM", ngo: "—" },
-  { id: "FB-1041", name: "Chicken Curry + Rice", type: "Non-Veg", meals: 65, status: "Accepted", time: "Prepared 1:00 PM · Expires 5:00 PM", ngo: "Snehalaya Old Age Home" },
-  { id: "FB-1038", name: "Bread & Sandwiches", type: "Veg", meals: 25, status: "Completed", time: "Delivered yesterday, 8:12 PM", ngo: "Little Sparrows Orphanage" },
-  { id: "FB-1035", name: "Sambar & Rice", type: "Veg", meals: 50, status: "Completed", time: "Delivered 2 days ago", ngo: "Karuna Shelter Home" },
+  { id: "FB-1042", name: "Vegetable Biryani", type: "Veg", meals: 40, status: "Pending", ngo: "—" },
+  { id: "FB-1041", name: "Chicken Curry + Rice", type: "Non-Veg", meals: 65, status: "Accepted", ngo: "Snehalaya Old Age Home" },
+  { id: "FB-1038", name: "Bread & Sandwiches", type: "Veg", meals: 25, status: "Completed", ngo: "Little Sparrows Orphanage" },
+  { id: "FB-1035", name: "Sambar & Rice", type: "Veg", meals: 50, status: "Completed", ngo: "Karuna Shelter Home" },
 ];
 
 const NEARBY_DONATIONS = [
   { id: "FB-2091", name: "Paneer Butter Masala + Naan", type: "Veg", meals: 30, distance: "1.2 km", donor: "Hotel Green Leaf", expires: "in 2h 10m" },
   { id: "FB-2090", name: "Mutton Biryani", type: "Non-Veg", meals: 45, distance: "2.8 km", donor: "Royal Feast Caterers", expires: "in 45m" },
   { id: "FB-2088", name: "Fruit Platters", type: "Veg", meals: 20, distance: "0.6 km", donor: "Spice Route Restaurant", expires: "in 4h" },
-  { id: "FB-2085", name: "Idli & Chutney", type: "Veg", meals: 60, distance: "3.4 km", donor: "Wedding Hall — Anand Function Center", expires: "in 3h 20m" },
+  { id: "FB-2085", name: "Idli & Chutney", type: "Veg", meals: 60, distance: "3.4 km", donor: "Anand Function Center", expires: "in 3h 20m" },
   { id: "FB-2081", name: "Veg Pulao + Raita", type: "Veg", meals: 35, distance: "1.9 km", donor: "Cafe Coriander", expires: "in 1h 30m" },
 ];
 
@@ -96,9 +149,9 @@ const NGO_HISTORY = [
 ];
 
 const NOTIFICATIONS = [
-  { id: 1, text: "New donation available 0.6 km away — Fruit Platters (20 meals)", time: "2 min ago", type: "food" },
-  { id: 2, text: "Your request for Paneer Butter Masala was accepted", time: "18 min ago", type: "accepted" },
-  { id: 3, text: "Pickup for FB-2001 has been scheduled for 7:30 PM", time: "1 hr ago", type: "pickup" },
+  { id: 1, text: "New donation available 0.6 km away — Fruit Platters (20 meals)", time: "2 min ago" },
+  { id: 2, text: "Your request for Paneer Butter Masala was accepted", time: "18 min ago" },
+  { id: 3, text: "Pickup for FB-2001 has been scheduled for 7:30 PM", time: "1 hr ago" },
 ];
 
 const ANALYTICS_WEEK = [
@@ -106,19 +159,16 @@ const ANALYTICS_WEEK = [
   { day: "Thu", meals: 80 }, { day: "Fri", meals: 55 }, { day: "Sat", meals: 95 }, { day: "Sun", meals: 70 },
 ];
 
-const DONATION_SPLIT = [
-  { name: "Veg", value: 68 },
-  { name: "Non-Veg", value: 32 },
-];
+const DONATION_SPLIT = [ { name: "Veg", value: 68 }, { name: "Non-Veg", value: 32 } ];
 
 /* =========================================================
-   THEME + TOAST CONTEXT
+   CONTEXT
    ========================================================= */
 
 const AppCtx = createContext(null);
 const useApp = () => useContext(AppCtx);
 
-function useCountUp(target, duration = 1400, start) {
+function useCountUp(target, duration, start) {
   const [val, setVal] = useState(0);
   useEffect(() => {
     if (!start) return;
@@ -143,11 +193,9 @@ function useCountUp(target, duration = 1400, start) {
 function Logo({ t }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-      <div style={{
-        width: 34, height: 34, borderRadius: 10, background: `linear-gradient(135deg, ${t.green}, ${t.greenDark})`,
-        display: "flex", alignItems: "center", justifyContent: "center", boxShadow: t.shadow, flexShrink: 0,
-      }}>
-        <Utensils size={17} color="#fff" strokeWidth={2.4} />
+      <div style={{ width: 34, height: 34, borderRadius: 10, background: `linear-gradient(135deg, ${t.green}, ${t.greenDark})`,
+        display: "flex", alignItems: "center", justifyContent: "center", boxShadow: t.shadow, flexShrink: 0 }}>
+        <I.utensils size={17} color="#fff" strokeWidth={2.4} />
       </div>
       <span style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, fontSize: 19, letterSpacing: -0.4, color: t.text }}>
         Food<span style={{ color: t.green }}>Bridge</span>
@@ -164,12 +212,9 @@ function StatusChip({ status, t }) {
   };
   const c = map[status] || map.Pending;
   return (
-    <span style={{
-      display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 11px", borderRadius: 999,
-      background: c.bg, color: c.fg, fontSize: 12, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace",
-    }}>
-      <span style={{ width: 6, height: 6, borderRadius: 999, background: c.dot }} />
-      {status}
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 11px", borderRadius: 999,
+      background: c.bg, color: c.fg, fontSize: 12, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>
+      <span style={{ width: 6, height: 6, borderRadius: 999, background: c.dot }} />{status}
     </span>
   );
 }
@@ -178,24 +223,23 @@ function Toasts() {
   const { toasts, t } = useApp();
   return (
     <div style={{ position: "fixed", top: 84, right: 18, zIndex: 200, display: "flex", flexDirection: "column", gap: 10, maxWidth: 320 }}>
-      <AnimatePresence>
-        {toasts.map((tt) => (
-          <motion.div key={tt.id}
-            initial={{ opacity: 0, x: 60, scale: 0.9 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 60, scale: 0.9 }}
-            style={{
-              background: t.cardSolid, border: `1px solid ${t.border}`, borderRadius: 14, padding: "12px 14px",
-              boxShadow: t.shadow, display: "flex", gap: 10, alignItems: "flex-start",
-            }}>
-            <CheckCircle2 size={18} color={t.green} style={{ flexShrink: 0, marginTop: 1 }} />
-            <span style={{ fontSize: 13.5, color: t.text, lineHeight: 1.4 }}>{tt.message}</span>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+      {toasts.map((tt) => (
+        <div key={tt.id} className="fb-fade-up" style={{ background: t.cardSolid, border: `1px solid ${t.border}`, borderRadius: 14,
+          padding: "12px 14px", boxShadow: t.shadow, display: "flex", gap: 10, alignItems: "flex-start" }}>
+          <I.checkCircle size={18} color={t.green} style={{ marginTop: 1 }} />
+          <span style={{ fontSize: 13.5, color: t.text, lineHeight: 1.4 }}>{tt.message}</span>
+        </div>
+      ))}
     </div>
   );
 }
+
+const btnSolid = (t) => ({ background: `linear-gradient(135deg, ${t.green}, ${t.greenDark})`, color: "#fff", border: "none",
+  padding: "10px 20px", borderRadius: 12, fontWeight: 600, fontSize: 14, cursor: "pointer", boxShadow: t.shadow });
+const btnGhost = (t) => ({ background: "transparent", color: t.text, border: `1px solid ${t.border}`,
+  padding: "10px 18px", borderRadius: 12, fontWeight: 600, fontSize: 14, cursor: "pointer" });
+const btnAccent = (t) => ({ background: t.orange, color: "#fff", border: "none",
+  padding: "10px 20px", borderRadius: 12, fontWeight: 600, fontSize: 14, cursor: "pointer", boxShadow: t.shadow });
 
 /* =========================================================
    NAVBAR
@@ -203,21 +247,12 @@ function Toasts() {
 
 function Navbar() {
   const { t, dark, setDark, setView, view } = useApp();
-  const [open, setOpen] = useState(false);
   const isDashboard = view === "donor" || view === "ngo";
-
   return (
-    <div style={{
-      position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(14px)",
-      background: t.dark === undefined ? undefined : (dark ? "rgba(14,23,18,0.72)" : "rgba(244,248,244,0.72)"),
-      borderBottom: `1px solid ${t.border}`,
-    }}>
-      <div style={{
-        maxWidth: 1180, margin: "0 auto", padding: "13px 22px", display: "flex",
-        alignItems: "center", justifyContent: "space-between",
-      }}>
+    <div style={{ position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(14px)",
+      background: dark ? "rgba(14,23,18,0.72)" : "rgba(244,248,244,0.72)", borderBottom: `1px solid ${t.border}` }}>
+      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "13px 22px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ cursor: "pointer" }} onClick={() => setView("landing")}><Logo t={t} /></div>
-
         {!isDashboard && (
           <div className="fb-nav-links" style={{ display: "flex", gap: 28, alignItems: "center" }}>
             {["How it works", "For NGOs", "For Donors", "About"].map((l) => (
@@ -225,23 +260,19 @@ function Navbar() {
             ))}
           </div>
         )}
-
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={() => setDark(!dark)} aria-label="Toggle dark mode" style={{
-            width: 38, height: 38, borderRadius: 11, border: `1px solid ${t.border}`, background: t.cardSolid,
-            display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: t.text,
-          }}>
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
+          <button onClick={() => setDark(!dark)} aria-label="Toggle dark mode" style={{ width: 38, height: 38, borderRadius: 11,
+            border: `1px solid ${t.border}`, background: t.cardSolid, display: "flex", alignItems: "center", justifyContent: "center",
+            cursor: "pointer", color: t.text }}>
+            {dark ? <I.sun size={16} /> : <I.moon size={16} />}
           </button>
           {!isDashboard ? (
             <>
-              <button className="fb-btn-ghost" onClick={() => setView("login")} style={btnGhost(t)}>Log in</button>
+              <button onClick={() => setView("login")} style={btnGhost(t)}>Log in</button>
               <button className="fb-hide-sm" onClick={() => setView("register")} style={btnSolid(t)}>Get started</button>
             </>
           ) : (
-            <button onClick={() => setView("landing")} style={btnGhost(t)}>
-              <LogOut size={14} style={{ marginRight: 6, verticalAlign: -2 }} />Exit
-            </button>
+            <button onClick={() => setView("landing")} style={btnGhost(t)}><I.logOut size={14} style={{ marginRight: 6, verticalAlign: -2 }} />Exit</button>
           )}
         </div>
       </div>
@@ -249,24 +280,12 @@ function Navbar() {
   );
 }
 
-const btnSolid = (t) => ({
-  background: `linear-gradient(135deg, ${t.green}, ${t.greenDark})`, color: "#fff", border: "none",
-  padding: "10px 20px", borderRadius: 12, fontWeight: 600, fontSize: 14, cursor: "pointer", boxShadow: t.shadow,
-});
-const btnGhost = (t) => ({
-  background: "transparent", color: t.text, border: `1px solid ${t.border}`,
-  padding: "10px 18px", borderRadius: 12, fontWeight: 600, fontSize: 14, cursor: "pointer",
-});
-const btnAccent = (t) => ({
-  background: t.orange, color: "#fff", border: "none",
-  padding: "10px 20px", borderRadius: 12, fontWeight: 600, fontSize: 14, cursor: "pointer", boxShadow: t.shadow,
-});
-
 /* =========================================================
-   HERO — signature "bridge" animation
+   HERO — signature "bridge" animation (pure CSS/SVG)
    ========================================================= */
 
 function BridgeIllustration({ t }) {
+  const arcPath = "M 40 150 Q 210 20 380 150";
   return (
     <svg viewBox="0 0 420 200" style={{ width: "100%", maxWidth: 460 }}>
       <defs>
@@ -275,22 +294,16 @@ function BridgeIllustration({ t }) {
           <stop offset="100%" stopColor={t.orange} />
         </linearGradient>
       </defs>
-      <path d="M 40 150 Q 210 20 380 150" fill="none" stroke={t.border} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
-      <motion.path
-        d="M 40 150 Q 210 20 380 150" fill="none" stroke="url(#fb-arc)" strokeWidth="3" strokeLinecap="round"
-        strokeDasharray="1 1000" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-        transition={{ duration: 2.2, ease: "easeInOut" }}
-      />
-      <motion.circle r="7" fill={t.orange}
-        animate={{ offsetDistance: ["0%", "100%"] }}
-        transition={{ duration: 3, repeat: Infinity, ease: "linear", repeatDelay: 0.6 }}
-        style={{ offsetPath: "path('M 40 150 Q 210 20 380 150')" }}
-      />
+      <path d={arcPath} fill="none" stroke={t.border} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
+      <path d={arcPath} fill="none" stroke="url(#fb-arc)" strokeWidth="3" strokeLinecap="round"
+        strokeDasharray="600" strokeDashoffset="600" style={{ animation: "fbDash 2.2s ease-in-out forwards" }} />
+      <circle r="7" fill={t.orange} style={{ offsetPath: `path('${arcPath}')`, offsetRotate: "0deg",
+        animation: "fbTravel 3s linear infinite 2.3s" }} />
       <g transform="translate(12,128)">
         <circle r="26" fill={t.greenSoft} />
         <foreignObject x="-13" y="-13" width="26" height="26">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }}>
-            <Building2 size={18} color={t.green} />
+            <I.building size={18} color={t.green} />
           </div>
         </foreignObject>
       </g>
@@ -299,7 +312,7 @@ function BridgeIllustration({ t }) {
         <circle r="26" fill={t.orangeSoft} />
         <foreignObject x="-13" y="-13" width="26" height="26">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%" }}>
-            <Heart size={18} color={t.orange} />
+            <I.heart size={18} color={t.orange} />
           </div>
         </foreignObject>
       </g>
@@ -311,36 +324,31 @@ function BridgeIllustration({ t }) {
 function Hero() {
   const { t, setView } = useApp();
   return (
-    <div style={{ maxWidth: 1180, margin: "0 auto", padding: "64px 22px 40px", display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 40, alignItems: "center" }} className="fb-hero-grid">
+    <div className="fb-hero-grid" style={{ maxWidth: 1180, margin: "0 auto", padding: "64px 22px 40px",
+      display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: 40, alignItems: "center" }}>
       <div>
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 7, padding: "6px 13px", borderRadius: 999,
-            background: t.greenSoft, color: t.green, fontSize: 12.5, fontWeight: 600, marginBottom: 20,
-          }}>
-          <Sparkles size={13} /> Zero-waste, one meal at a time
-        </motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.08 }}
-          style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 4.6vw, 52px)", lineHeight: 1.08, letterSpacing: -1, color: t.text, margin: 0 }}>
+        <div className="fb-fade-up" style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "6px 13px", borderRadius: 999,
+          background: t.greenSoft, color: t.green, fontSize: 12.5, fontWeight: 600, marginBottom: 20 }}>
+          <I.sparkles size={13} /> Zero-waste, one meal at a time
+        </div>
+        <h1 className="fb-fade-up" style={{ fontFamily: "'Sora', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 4.6vw, 52px)",
+          lineHeight: 1.08, letterSpacing: -1, color: t.text, margin: 0, animationDelay: ".08s" }}>
           Connecting surplus food with those who need it
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.16 }}
-          style={{ fontSize: 16.5, color: t.textMuted, lineHeight: 1.6, marginTop: 18, maxWidth: 520 }}>
+        </h1>
+        <p className="fb-fade-up" style={{ fontSize: 16.5, color: t.textMuted, lineHeight: 1.6, marginTop: 18, maxWidth: 520, animationDelay: ".16s" }}>
           Reduce food waste by connecting restaurants, hotels, caterers and households
           with verified NGOs, orphanages and shelter homes — in real time.
-        </motion.p>
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.24 }}
-          style={{ display: "flex", gap: 12, marginTop: 30, flexWrap: "wrap" }}>
+        </p>
+        <div className="fb-fade-up" style={{ display: "flex", gap: 12, marginTop: 30, flexWrap: "wrap", animationDelay: ".24s" }}>
           <button style={btnSolid(t)} onClick={() => setView("register")}>
-            Donate Food <ArrowRight size={15} style={{ marginLeft: 6, verticalAlign: -2 }} />
+            Donate Food <I.arrowRight size={15} style={{ marginLeft: 6, verticalAlign: -2 }} />
           </button>
           <button style={btnAccent(t)} onClick={() => setView("register")}>Request Food</button>
-        </motion.div>
+        </div>
       </div>
-      <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.2 }}
-        style={{ display: "flex", justifyContent: "center" }}>
+      <div className="fb-fade-in" style={{ display: "flex", justifyContent: "center" }}>
         <BridgeIllustration t={t} />
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -360,30 +368,26 @@ function StatsSection() {
   }, []);
   return (
     <div ref={ref} style={{ maxWidth: 1180, margin: "0 auto", padding: "10px 22px 60px" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }} className="fb-stats-grid">
-        {STATS.map((s, i) => {
-          const Icon = s.icon;
-          return <StatCard key={i} s={s} Icon={Icon} t={t} inView={inView} i={i} />;
-        })}
+      <div className="fb-stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
+        {STATS.map((s, i) => <StatCard key={i} s={s} t={t} inView={inView} i={i} />)}
       </div>
     </div>
   );
 }
 
-function StatCard({ s, Icon, t, inView, i }) {
+function StatCard({ s, t, inView, i }) {
   const val = useCountUp(s.value, 1500, inView);
+  const Icon = s.icon;
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: i * 0.08 }}
-      style={{
-        background: t.card, backdropFilter: "blur(10px)", border: `1px solid ${t.border}`, borderRadius: 16,
-        padding: "20px 18px", boxShadow: t.shadow,
-      }}>
+    <div className={inView ? "fb-fade-up" : ""} style={{ opacity: inView ? undefined : 0, animationDelay: `${i * 0.08}s`,
+      background: t.card, backdropFilter: "blur(10px)", border: `1px solid ${t.border}`, borderRadius: 16,
+      padding: "20px 18px", boxShadow: t.shadow }}>
       <Icon size={20} color={t.green} />
       <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 26, fontWeight: 700, color: t.text, marginTop: 12 }}>
         {val.toLocaleString()}{s.suffix}
       </div>
       <div style={{ fontSize: 13, color: t.textMuted, marginTop: 4 }}>{s.label}</div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -396,31 +400,23 @@ function HowItWorks() {
   return (
     <div style={{ maxWidth: 1180, margin: "0 auto", padding: "20px 22px 80px" }}>
       <div style={{ textAlign: "center", marginBottom: 44 }}>
-        <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: "clamp(24px,3vw,34px)", fontWeight: 700, color: t.text, margin: 0 }}>
-          How it works
-        </h2>
+        <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: "clamp(24px,3vw,34px)", fontWeight: 700, color: t.text, margin: 0 }}>How it works</h2>
         <p style={{ color: t.textMuted, marginTop: 8 }}>Five steps from kitchen surplus to a served meal.</p>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 14 }} className="fb-steps-grid">
+      <div className="fb-steps-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 14 }}>
         {STEPS.map((s, i) => {
           const Icon = s.icon;
           return (
-            <motion.div key={s.n} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, delay: i * 0.07 }}
-              style={{
-                background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: "22px 16px",
-                boxShadow: t.shadow, position: "relative",
-              }}>
+            <div key={s.n} className="fb-fade-up" style={{ animationDelay: `${i * 0.07}s`, background: t.card, border: `1px solid ${t.border}`,
+              borderRadius: 16, padding: "22px 16px", boxShadow: t.shadow }}>
               <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: t.orange, fontWeight: 700 }}>{s.n}</div>
-              <div style={{
-                width: 40, height: 40, borderRadius: 11, background: t.greenSoft, display: "flex", alignItems: "center",
-                justifyContent: "center", margin: "12px 0",
-              }}>
+              <div style={{ width: 40, height: 40, borderRadius: 11, background: t.greenSoft, display: "flex", alignItems: "center",
+                justifyContent: "center", margin: "12px 0" }}>
                 <Icon size={19} color={t.green} />
               </div>
               <div style={{ fontWeight: 700, fontSize: 15, color: t.text, fontFamily: "'Sora', sans-serif" }}>{s.title}</div>
               <div style={{ fontSize: 13, color: t.textMuted, marginTop: 6, lineHeight: 1.5 }}>{s.desc}</div>
-            </motion.div>
+            </div>
           );
         })}
       </div>
@@ -436,10 +432,7 @@ function Footer() {
   const { t } = useApp();
   return (
     <div style={{ borderTop: `1px solid ${t.border}`, marginTop: 20 }}>
-      <div style={{
-        maxWidth: 1180, margin: "0 auto", padding: "40px 22px 26px", display: "flex",
-        justifyContent: "space-between", flexWrap: "wrap", gap: 30,
-      }}>
+      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "40px 22px 26px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 30 }}>
         <div style={{ maxWidth: 280 }}>
           <Logo t={t} />
           <p style={{ color: t.textMuted, fontSize: 13, lineHeight: 1.6, marginTop: 12 }}>
@@ -453,9 +446,7 @@ function Footer() {
         ].map((col) => (
           <div key={col.h}>
             <div style={{ fontWeight: 700, fontSize: 13.5, color: t.text, marginBottom: 12 }}>{col.h}</div>
-            {col.items.map((it) => (
-              <div key={it} style={{ fontSize: 13, color: t.textMuted, marginBottom: 8, cursor: "pointer" }}>{it}</div>
-            ))}
+            {col.items.map((it) => <div key={it} style={{ fontSize: 13, color: t.textMuted, marginBottom: 8, cursor: "pointer" }}>{it}</div>)}
           </div>
         ))}
       </div>
@@ -466,36 +457,22 @@ function Footer() {
   );
 }
 
-/* =========================================================
-   LANDING PAGE
-   ========================================================= */
-
 function Landing() {
-  return (
-    <>
-      <Hero />
-      <StatsSection />
-      <HowItWorks />
-      <Footer />
-    </>
-  );
+  return (<><Hero /><StatsSection /><HowItWorks /><Footer /></>);
 }
 
 /* =========================================================
-   AUTH — Login / Register / OTP
+   AUTH
    ========================================================= */
 
 function AuthCard({ children }) {
   const { t } = useApp();
   return (
     <div style={{ minHeight: "calc(100vh - 66px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}
-        style={{
-          width: "100%", maxWidth: 420, background: t.card, backdropFilter: "blur(12px)", border: `1px solid ${t.border}`,
-          borderRadius: 20, padding: 32, boxShadow: t.shadow,
-        }}>
+      <div className="fb-fade-up" style={{ width: "100%", maxWidth: 420, background: t.card, backdropFilter: "blur(12px)",
+        border: `1px solid ${t.border}`, borderRadius: 20, padding: 32, boxShadow: t.shadow }}>
         {children}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -504,10 +481,8 @@ function Field({ label, type = "text", placeholder, t }) {
   return (
     <div style={{ marginBottom: 16 }}>
       <label style={{ fontSize: 13, fontWeight: 600, color: t.text, display: "block", marginBottom: 6 }}>{label}</label>
-      <input type={type} placeholder={placeholder} style={{
-        width: "100%", padding: "11px 13px", borderRadius: 11, border: `1px solid ${t.border}`,
-        background: t.bgAlt, color: t.text, fontSize: 14, outline: "none", boxSizing: "border-box",
-      }} />
+      <input type={type} placeholder={placeholder} style={{ width: "100%", padding: "11px 13px", borderRadius: 11,
+        border: `1px solid ${t.border}`, background: t.bgAlt, color: t.text, fontSize: 14, boxSizing: "border-box" }} />
     </div>
   );
 }
@@ -523,9 +498,7 @@ function Login() {
       <div style={{ textAlign: "right", marginBottom: 18 }}>
         <span style={{ fontSize: 12.5, color: t.green, cursor: "pointer", fontWeight: 600 }} onClick={() => setView("forgot")}>Forgot password?</span>
       </div>
-      <button style={{ ...btnSolid(t), width: "100%" }} onClick={() => { pushToast("Logged in successfully. Welcome back!"); setView("roleselect"); }}>
-        Log in
-      </button>
+      <button style={{ ...btnSolid(t), width: "100%" }} onClick={() => { pushToast("Logged in successfully. Welcome back!"); setView("roleselect"); }}>Log in</button>
       <p style={{ textAlign: "center", fontSize: 13, color: t.textMuted, marginTop: 18 }}>
         New here? <span style={{ color: t.green, fontWeight: 600, cursor: "pointer" }} onClick={() => setView("register")}>Create an account</span>
       </p>
@@ -540,9 +513,7 @@ function Forgot() {
       <h2 style={{ fontFamily: "'Sora', sans-serif", fontSize: 22, fontWeight: 700, color: t.text, margin: "0 0 4px" }}>Reset password</h2>
       <p style={{ color: t.textMuted, fontSize: 13.5, margin: "0 0 24px" }}>We'll send a reset code to your registered email.</p>
       <Field label="Email address" placeholder="you@example.com" t={t} />
-      <button style={{ ...btnSolid(t), width: "100%" }} onClick={() => { pushToast("Reset code sent to your email."); setView("otp"); }}>
-        Send reset code
-      </button>
+      <button style={{ ...btnSolid(t), width: "100%" }} onClick={() => { pushToast("Reset code sent to your email."); setView("otp"); }}>Send reset code</button>
       <p style={{ textAlign: "center", fontSize: 13, color: t.textMuted, marginTop: 18 }}>
         <span style={{ color: t.green, fontWeight: 600, cursor: "pointer" }} onClick={() => setView("login")}>Back to login</span>
       </p>
@@ -562,15 +533,11 @@ function OTP() {
           <input key={i} maxLength={1} value={d} onChange={(e) => {
             const v = e.target.value.replace(/\D/g, "");
             setDigits((prev) => prev.map((p, idx) => (idx === i ? v : p)));
-          }} style={{
-            width: "100%", textAlign: "center", fontSize: 20, fontWeight: 700, padding: "12px 0",
-            borderRadius: 11, border: `1px solid ${t.border}`, background: t.bgAlt, color: t.text,
-          }} />
+          }} style={{ width: "100%", textAlign: "center", fontSize: 20, fontWeight: 700, padding: "12px 0",
+            borderRadius: 11, border: `1px solid ${t.border}`, background: t.bgAlt, color: t.text }} />
         ))}
       </div>
-      <button style={{ ...btnSolid(t), width: "100%" }} onClick={() => { pushToast("Account verified successfully."); setView("roleselect"); }}>
-        Verify
-      </button>
+      <button style={{ ...btnSolid(t), width: "100%" }} onClick={() => { pushToast("Account verified successfully."); setView("roleselect"); }}>Verify</button>
       <p style={{ textAlign: "center", fontSize: 12.5, color: t.textMuted, marginTop: 16 }}>
         Didn't get a code? <span style={{ color: t.green, fontWeight: 600, cursor: "pointer" }}>Resend</span>
       </p>
@@ -579,15 +546,15 @@ function OTP() {
 }
 
 const ROLES = [
-  { id: "donor", label: "Restaurant / Hotel", icon: Building2 },
-  { id: "donor", label: "Caterer", icon: Utensils },
-  { id: "donor", label: "Event Organizer", icon: Sparkles },
-  { id: "donor", label: "Individual Donor", icon: Heart },
-  { id: "ngo", label: "NGO", icon: ShieldCheck },
-  { id: "ngo", label: "Orphanage", icon: Users },
-  { id: "ngo", label: "Old Age Home", icon: Users },
-  { id: "ngo", label: "Shelter Home", icon: Users },
-  { id: "ngo", label: "Disability Care Home", icon: Heart },
+  { id: "donor", label: "Restaurant / Hotel", icon: I.building },
+  { id: "donor", label: "Caterer", icon: I.utensils },
+  { id: "donor", label: "Event Organizer", icon: I.sparkles },
+  { id: "donor", label: "Individual Donor", icon: I.heart },
+  { id: "ngo", label: "NGO", icon: I.shield },
+  { id: "ngo", label: "Orphanage", icon: I.users },
+  { id: "ngo", label: "Old Age Home", icon: I.users },
+  { id: "ngo", label: "Shelter Home", icon: I.users },
+  { id: "ngo", label: "Disability Care Home", icon: I.heart },
 ];
 
 function RoleSelect() {
@@ -598,21 +565,17 @@ function RoleSelect() {
         Who are you signing in as?
       </h2>
       <p style={{ textAlign: "center", color: t.textMuted, marginBottom: 32, fontSize: 14 }}>Choose the dashboard that matches your role.</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }} className="fb-role-grid">
+      <div className="fb-role-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
         {ROLES.map((r) => {
           const Icon = r.icon;
           return (
             <div key={r.label} onClick={() => { setRole(r.id); pushToast(`Signed in as ${r.label}.`); setView(r.id); }}
-              style={{
-                background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: "22px 16px",
-                textAlign: "center", cursor: "pointer", boxShadow: t.shadow, transition: "transform .15s",
-              }}
+              style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: "22px 16px",
+                textAlign: "center", cursor: "pointer", boxShadow: t.shadow, transition: "transform .15s" }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-3px)")}
               onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}>
-              <div style={{
-                width: 44, height: 44, borderRadius: 12, background: t.greenSoft, display: "flex", alignItems: "center",
-                justifyContent: "center", margin: "0 auto 12px",
-              }}>
+              <div style={{ width: 44, height: 44, borderRadius: 12, background: t.greenSoft, display: "flex", alignItems: "center",
+                justifyContent: "center", margin: "0 auto 12px" }}>
                 <Icon size={20} color={t.green} />
               </div>
               <div style={{ fontWeight: 600, fontSize: 13.5, color: t.text }}>{r.label}</div>
@@ -635,7 +598,7 @@ function Register() {
       <Field label="Phone number" placeholder="+91 98765 43210" t={t} />
       <Field label="Password" type="password" placeholder="••••••••" t={t} />
       <button style={{ ...btnSolid(t), width: "100%", marginTop: 4 }} onClick={() => setView("otp")}>
-        Continue <ChevronRight size={15} style={{ verticalAlign: -2 }} />
+        Continue <I.chevronRight size={15} style={{ verticalAlign: -2 }} />
       </button>
       <p style={{ textAlign: "center", fontSize: 13, color: t.textMuted, marginTop: 18 }}>
         Already registered? <span style={{ color: t.green, fontWeight: 600, cursor: "pointer" }} onClick={() => setView("login")}>Log in</span>
@@ -651,20 +614,17 @@ function Register() {
 function Sidebar({ items, active, setActive }) {
   const { t } = useApp();
   return (
-    <div style={{
-      width: 230, flexShrink: 0, borderRight: `1px solid ${t.border}`, padding: "22px 12px",
-      minHeight: "calc(100vh - 66px)",
-    }} className="fb-sidebar">
+    <div className="fb-sidebar" style={{ width: 230, flexShrink: 0, borderRight: `1px solid ${t.border}`, padding: "22px 12px",
+      minHeight: "calc(100vh - 66px)" }}>
       {items.map((it) => {
         const Icon = it.icon;
         const isActive = active === it.key;
         return (
-          <div key={it.key} onClick={() => setActive(it.key)} style={{
-            display: "flex", alignItems: "center", gap: 11, padding: "11px 13px", borderRadius: 12,
-            cursor: "pointer", marginBottom: 4, background: isActive ? t.greenSoft : "transparent",
-            color: isActive ? t.green : t.textMuted, fontWeight: isActive ? 700 : 500, fontSize: 13.8,
-          }}>
-            <Icon size={16} /> {it.label}
+          <div key={it.key} onClick={() => setActive(it.key)} style={{ display: "flex", alignItems: "center", gap: 11,
+            padding: "11px 13px", borderRadius: 12, cursor: "pointer", marginBottom: 4,
+            background: isActive ? t.greenSoft : "transparent", color: isActive ? t.green : t.textMuted,
+            fontWeight: isActive ? 700 : 500, fontSize: 13.8 }}>
+            <Icon size={16} /> <span className="fb-sidebar-label">{it.label}</span>
           </div>
         );
       })}
@@ -684,9 +644,65 @@ function DashHeader({ title, subtitle }) {
 
 function Card({ children, style }) {
   const { t } = useApp();
+  return <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: 20, boxShadow: t.shadow, ...style }}>{children}</div>;
+}
+
+/* =========================================================
+   CUSTOM LIGHTWEIGHT CHARTS (SVG, no chart library needed)
+   ========================================================= */
+
+function AreaChartSimple({ data, t }) {
+  const w = 560, h = 200, pad = 30;
+  const max = Math.max(...data.map((d) => d.meals)) * 1.15;
+  const stepX = (w - pad * 2) / (data.length - 1);
+  const pts = data.map((d, i) => [pad + i * stepX, h - pad - (d.meals / max) * (h - pad * 2)]);
+  const linePath = pts.map((p, i) => (i === 0 ? `M ${p[0]} ${p[1]}` : `L ${p[0]} ${p[1]}`)).join(" ");
+  const areaPath = `${linePath} L ${pts[pts.length - 1][0]} ${h - pad} L ${pts[0][0]} ${h - pad} Z`;
   return (
-    <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: 20, boxShadow: t.shadow, ...style }}>
-      {children}
+    <svg viewBox={`0 0 ${w} ${h}`} style={{ width: "100%", height: 230 }}>
+      <defs>
+        <linearGradient id="fbAreaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={t.green} stopOpacity="0.35" />
+          <stop offset="100%" stopColor={t.green} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {[0.25, 0.5, 0.75, 1].map((f) => (
+        <line key={f} x1={pad} x2={w - pad} y1={h - pad - f * (h - pad * 2)} y2={h - pad - f * (h - pad * 2)} stroke={t.border} strokeWidth="1" />
+      ))}
+      <path d={areaPath} fill="url(#fbAreaFill)" />
+      <path d={linePath} fill="none" stroke={t.green} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3.5" fill={t.green} />)}
+      {data.map((d, i) => <text key={d.day} x={pad + i * stepX} y={h - 8} textAnchor="middle" fontSize="11" fill={t.textMuted}>{d.day}</text>)}
+    </svg>
+  );
+}
+
+function DonutChartSimple({ data, colors, t }) {
+  const total = data.reduce((a, b) => a + b.value, 0);
+  let angle = -90;
+  const r = 70, cx = 100, cy = 100, innerR = 44;
+  const arcs = data.map((d, i) => {
+    const sweep = (d.value / total) * 360;
+    const start = angle, end = angle + sweep;
+    angle = end;
+    const toXY = (a, radius) => [cx + radius * Math.cos((a * Math.PI) / 180), cy + radius * Math.sin((a * Math.PI) / 180)];
+    const [x1, y1] = toXY(start, r), [x2, y2] = toXY(end, r);
+    const [ix2, iy2] = toXY(end, innerR), [ix1, iy1] = toXY(start, innerR);
+    const large = sweep > 180 ? 1 : 0;
+    const path = `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} L ${ix2} ${iy2} A ${innerR} ${innerR} 0 ${large} 0 ${ix1} ${iy1} Z`;
+    return <path key={d.name} d={path} fill={colors[i]} />;
+  });
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+      <svg viewBox="0 0 200 200" style={{ width: 160, height: 160 }}>{arcs}</svg>
+      <div>
+        {data.map((d, i) => (
+          <div key={d.name} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, fontSize: 13, color: t.text }}>
+            <span style={{ width: 10, height: 10, borderRadius: 3, background: colors[i] }} />
+            {d.name} — <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>{d.value}%</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -694,37 +710,6 @@ function Card({ children, style }) {
 /* =========================================================
    DONOR DASHBOARD
    ========================================================= */
-
-function DonorOverview() {
-  const { t } = useApp();
-  const cards = [
-    { label: "Total Meals Donated", value: "2,140", icon: Utensils },
-    { label: "Active Donations", value: "3", icon: Package },
-    { label: "NGOs Served", value: "18", icon: Heart },
-    { label: "This Month", value: "312 meals", icon: TrendingUp },
-  ];
-  return (
-    <>
-      <DashHeader title="Overview" subtitle="Your donation activity at a glance." />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 22 }} className="fb-cards-grid">
-        {cards.map((c) => {
-          const Icon = c.icon;
-          return (
-            <Card key={c.label}>
-              <Icon size={18} color={t.green} />
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 22, fontWeight: 700, color: t.text, marginTop: 10 }}>{c.value}</div>
-              <div style={{ fontSize: 12.5, color: t.textMuted, marginTop: 3 }}>{c.label}</div>
-            </Card>
-          );
-        })}
-      </div>
-      <Card>
-        <div style={{ fontWeight: 700, color: t.text, marginBottom: 14, fontFamily: "'Sora', sans-serif" }}>Recent donations</div>
-        <DonationTable rows={DONOR_DONATIONS.slice(0, 3)} t={t} />
-      </Card>
-    </>
-  );
-}
 
 function DonationTable({ rows, t }) {
   return (
@@ -755,6 +740,37 @@ function DonationTable({ rows, t }) {
   );
 }
 
+function DonorOverview() {
+  const { t } = useApp();
+  const cards = [
+    { label: "Total Meals Donated", value: "2,140", icon: I.utensils },
+    { label: "Active Donations", value: "3", icon: I.package },
+    { label: "NGOs Served", value: "18", icon: I.heart },
+    { label: "This Month", value: "312 meals", icon: I.trending },
+  ];
+  return (
+    <>
+      <DashHeader title="Overview" subtitle="Your donation activity at a glance." />
+      <div className="fb-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 22 }}>
+        {cards.map((c) => {
+          const Icon = c.icon;
+          return (
+            <Card key={c.label}>
+              <Icon size={18} color={t.green} />
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 22, fontWeight: 700, color: t.text, marginTop: 10 }}>{c.value}</div>
+              <div style={{ fontSize: 12.5, color: t.textMuted, marginTop: 3 }}>{c.label}</div>
+            </Card>
+          );
+        })}
+      </div>
+      <Card>
+        <div style={{ fontWeight: 700, color: t.text, marginBottom: 14, fontFamily: "'Sora', sans-serif" }}>Recent donations</div>
+        <DonationTable rows={DONOR_DONATIONS.slice(0, 3)} t={t} />
+      </Card>
+    </>
+  );
+}
+
 function CreateDonation() {
   const { t, pushToast, setDonorTab } = useApp();
   const [imgAdded, setImgAdded] = useState(false);
@@ -762,16 +778,14 @@ function CreateDonation() {
     <>
       <DashHeader title="Create Food Donation" subtitle="List your surplus food for nearby NGOs to request." />
       <Card style={{ maxWidth: 720 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }} className="fb-form-grid">
+        <div className="fb-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <Field label="Food Name" placeholder="e.g. Vegetable Biryani" t={t} />
           <div style={{ marginBottom: 16 }}>
             <label style={{ fontSize: 13, fontWeight: 600, color: t.text, display: "block", marginBottom: 6 }}>Food Type</label>
             <div style={{ display: "flex", gap: 8 }}>
               {["Veg", "Non-Veg"].map((v) => (
-                <div key={v} style={{
-                  flex: 1, textAlign: "center", padding: "10px 0", borderRadius: 11, border: `1px solid ${t.border}`,
-                  fontSize: 13.5, fontWeight: 600, color: t.text, cursor: "pointer", background: t.bgAlt,
-                }}>{v}</div>
+                <div key={v} style={{ flex: 1, textAlign: "center", padding: "10px 0", borderRadius: 11, border: `1px solid ${t.border}`,
+                  fontSize: 13.5, fontWeight: 600, color: t.text, cursor: "pointer", background: t.bgAlt }}>{v}</div>
               ))}
             </div>
           </div>
@@ -781,33 +795,27 @@ function CreateDonation() {
           <Field label="Expiry Time" type="time" t={t} />
         </div>
         <Field label="Pickup Address" placeholder="Building, street, area, city" t={t} />
-        <div style={{
-          border: `1.5px dashed ${t.border}`, borderRadius: 14, height: 130, display: "flex", alignItems: "center",
-          justifyContent: "center", marginBottom: 16, background: t.bgAlt,
-        }}>
-          <MapPin size={22} color={t.textMuted} />
+        <div style={{ border: `1.5px dashed ${t.border}`, borderRadius: 14, height: 130, display: "flex", alignItems: "center",
+          justifyContent: "center", marginBottom: 16, background: t.bgAlt }}>
+          <I.mapPin size={22} color={t.textMuted} />
           <span style={{ marginLeft: 8, color: t.textMuted, fontSize: 13 }}>Map location placeholder</span>
         </div>
-        <div onClick={() => setImgAdded(true)} style={{
-          border: `1.5px dashed ${t.border}`, borderRadius: 14, padding: "22px 16px", textAlign: "center",
-          marginBottom: 16, cursor: "pointer", background: t.bgAlt,
-        }}>
-          <Camera size={20} color={t.textMuted} style={{ marginBottom: 6 }} />
+        <div onClick={() => setImgAdded(true)} style={{ border: `1.5px dashed ${t.border}`, borderRadius: 14, padding: "22px 16px",
+          textAlign: "center", marginBottom: 16, cursor: "pointer", background: t.bgAlt }}>
+          <I.camera size={20} color={t.textMuted} style={{ marginBottom: 6 }} />
           <div style={{ fontSize: 13, color: t.textMuted }}>{imgAdded ? "2 photos attached ✓" : "Click to upload food images"}</div>
         </div>
         <div style={{ marginBottom: 16 }}>
           <label style={{ fontSize: 13, fontWeight: 600, color: t.text, display: "block", marginBottom: 6 }}>Special Instructions</label>
-          <textarea placeholder="e.g. Please bring insulated containers" rows={3} style={{
-            width: "100%", padding: "11px 13px", borderRadius: 11, border: `1px solid ${t.border}`,
-            background: t.bgAlt, color: t.text, fontSize: 14, outline: "none", boxSizing: "border-box", resize: "vertical",
-          }} />
+          <textarea placeholder="e.g. Please bring insulated containers" rows={3} style={{ width: "100%", padding: "11px 13px",
+            borderRadius: 11, border: `1px solid ${t.border}`, background: t.bgAlt, color: t.text, fontSize: 14, boxSizing: "border-box", resize: "vertical" }} />
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
           <span style={{ fontSize: 13.5, fontWeight: 600, color: t.text }}>Availability status</span>
           <StatusChip status="Pending" t={t} />
         </div>
         <button style={btnSolid(t)} onClick={() => { pushToast("Donation submitted — nearby NGOs have been notified."); setDonorTab("history"); }}>
-          <Send size={14} style={{ marginRight: 7, verticalAlign: -2 }} /> Submit Donation
+          <I.send size={14} style={{ marginRight: 7, verticalAlign: -2 }} /> Submit Donation
         </button>
       </Card>
     </>
@@ -821,13 +829,11 @@ function DonorHistory() {
   return (
     <>
       <DashHeader title="Donation History" subtitle="Track every donation from submission to delivery." />
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
         {["All", "Pending", "Accepted", "Completed"].map((f) => (
-          <div key={f} onClick={() => setFilter(f)} style={{
-            padding: "7px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
-            background: filter === f ? t.green : t.card, color: filter === f ? "#fff" : t.textMuted,
-            border: `1px solid ${filter === f ? t.green : t.border}`,
-          }}>{f}</div>
+          <div key={f} onClick={() => setFilter(f)} style={{ padding: "7px 14px", borderRadius: 999, fontSize: 12.5, fontWeight: 600,
+            cursor: "pointer", background: filter === f ? t.green : t.card, color: filter === f ? "#fff" : t.textMuted,
+            border: `1px solid ${filter === f ? t.green : t.border}` }}>{f}</div>
         ))}
       </div>
       <Card><DonationTable rows={filtered} t={t} /></Card>
@@ -837,39 +843,18 @@ function DonorHistory() {
 
 function DonorAnalytics() {
   const { t } = useApp();
-  const COLORS = [t.green, t.orange];
+  const colors = [t.green, t.orange];
   return (
     <>
       <DashHeader title="Analytics" subtitle="Your donation trends over the past week." />
-      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16 }} className="fb-analytics-grid">
+      <div className="fb-analytics-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16 }}>
         <Card>
           <div style={{ fontWeight: 700, color: t.text, marginBottom: 14, fontFamily: "'Sora', sans-serif" }}>Meals donated this week</div>
-          <ResponsiveContainer width="100%" height={230}>
-            <AreaChart data={ANALYTICS_WEEK}>
-              <defs>
-                <linearGradient id="fillMeals" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={t.green} stopOpacity={0.35} />
-                  <stop offset="100%" stopColor={t.green} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke={t.border} vertical={false} />
-              <XAxis dataKey="day" tick={{ fontSize: 12, fill: t.textMuted }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 12, fill: t.textMuted }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ borderRadius: 10, border: `1px solid ${t.border}` }} />
-              <Area type="monotone" dataKey="meals" stroke={t.green} fill="url(#fillMeals)" strokeWidth={2.5} />
-            </AreaChart>
-          </ResponsiveContainer>
+          <AreaChartSimple data={ANALYTICS_WEEK} t={t} />
         </Card>
         <Card>
           <div style={{ fontWeight: 700, color: t.text, marginBottom: 14, fontFamily: "'Sora', sans-serif" }}>Veg vs Non-Veg</div>
-          <ResponsiveContainer width="100%" height={230}>
-            <PieChart>
-              <Pie data={DONATION_SPLIT} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={4}>
-                {DONATION_SPLIT.map((d, i) => <Cell key={d.name} fill={COLORS[i]} />)}
-              </Pie>
-              <Tooltip contentStyle={{ borderRadius: 10, border: `1px solid ${t.border}` }} />
-            </PieChart>
-          </ResponsiveContainer>
+          <DonutChartSimple data={DONATION_SPLIT} colors={colors} t={t} />
         </Card>
       </div>
     </>
@@ -877,19 +862,19 @@ function DonorAnalytics() {
 }
 
 function DonorDashboard() {
-  const { t } = useApp();
+  const app = useApp();
   const [tab, setTab] = useState("overview");
   const items = [
-    { key: "overview", label: "Overview", icon: LayoutDashboard },
-    { key: "create", label: "Create Donation", icon: PlusCircle },
-    { key: "history", label: "Donation History", icon: History },
-    { key: "analytics", label: "Analytics", icon: BarChart3 },
+    { key: "overview", label: "Overview", icon: I.layout },
+    { key: "create", label: "Create Donation", icon: I.plusCircle },
+    { key: "history", label: "Donation History", icon: I.history },
+    { key: "analytics", label: "Analytics", icon: I.bar },
   ];
   return (
-    <AppCtx.Provider value={{ ...useApp(), setDonorTab: setTab }}>
+    <AppCtx.Provider value={{ ...app, setDonorTab: setTab }}>
       <div style={{ display: "flex" }}>
         <Sidebar items={items} active={tab} setActive={setTab} />
-        <div style={{ flex: 1, padding: "26px 28px", minWidth: 0 }}>
+        <div style={{ flex: 1, padding: "26px 28px", minWidth: 0 }} className="fb-fade-in" key={tab}>
           {tab === "overview" && <DonorOverview />}
           {tab === "create" && <CreateDonation />}
           {tab === "history" && <DonorHistory />}
@@ -908,31 +893,24 @@ function NGONearby() {
   const { t, pushToast } = useApp();
   const [q, setQ] = useState("");
   const [typeFilter, setTypeFilter] = useState("All");
-  const filtered = NEARBY_DONATIONS.filter((d) =>
-    (typeFilter === "All" || d.type === typeFilter) && d.name.toLowerCase().includes(q.toLowerCase())
-  );
+  const filtered = NEARBY_DONATIONS.filter((d) => (typeFilter === "All" || d.type === typeFilter) && d.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
       <DashHeader title="Nearby Donations" subtitle="Available food from donors near you, updated in real time." />
       <div style={{ display: "flex", gap: 10, marginBottom: 18, flexWrap: "wrap" }}>
-        <div style={{
-          display: "flex", alignItems: "center", gap: 8, background: t.card, border: `1px solid ${t.border}`,
-          borderRadius: 12, padding: "9px 13px", flex: 1, minWidth: 200,
-        }}>
-          <Search size={15} color={t.textMuted} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search available food..." style={{
-            border: "none", outline: "none", background: "transparent", fontSize: 13.5, color: t.text, width: "100%",
-          }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 8, background: t.card, border: `1px solid ${t.border}`,
+          borderRadius: 12, padding: "9px 13px", flex: 1, minWidth: 200 }}>
+          <I.search size={15} color={t.textMuted} />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search available food..." style={{ border: "none",
+            background: "transparent", fontSize: 13.5, color: t.text, width: "100%" }} />
         </div>
         {["All", "Veg", "Non-Veg"].map((f) => (
-          <div key={f} onClick={() => setTypeFilter(f)} style={{
-            padding: "9px 15px", borderRadius: 12, fontSize: 12.5, fontWeight: 600, cursor: "pointer",
-            background: typeFilter === f ? t.green : t.card, color: typeFilter === f ? "#fff" : t.textMuted,
-            border: `1px solid ${typeFilter === f ? t.green : t.border}`, whiteSpace: "nowrap",
-          }}>{f}</div>
+          <div key={f} onClick={() => setTypeFilter(f)} style={{ padding: "9px 15px", borderRadius: 12, fontSize: 12.5, fontWeight: 600,
+            cursor: "pointer", background: typeFilter === f ? t.green : t.card, color: typeFilter === f ? "#fff" : t.textMuted,
+            border: `1px solid ${typeFilter === f ? t.green : t.border}`, whiteSpace: "nowrap" }}>{f}</div>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }} className="fb-cards-grid-2">
+      <div className="fb-cards-grid-2" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>
         {filtered.map((d) => (
           <Card key={d.id}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -942,15 +920,13 @@ function NGONearby() {
               </div>
               <StatusChip status={d.type === "Veg" ? "Completed" : "Pending"} t={t} />
             </div>
-            <div style={{ display: "flex", gap: 14, marginTop: 14, fontSize: 12.5, color: t.textMuted }}>
-              <span><MapPin size={13} style={{ verticalAlign: -2 }} /> {d.distance}</span>
-              <span><Package size={13} style={{ verticalAlign: -2 }} /> {d.meals} meals</span>
-              <span><Clock size={13} style={{ verticalAlign: -2 }} /> {d.expires}</span>
+            <div style={{ display: "flex", gap: 14, marginTop: 14, fontSize: 12.5, color: t.textMuted, flexWrap: "wrap" }}>
+              <span><I.mapPin size={13} style={{ verticalAlign: -2 }} /> {d.distance}</span>
+              <span><I.package size={13} style={{ verticalAlign: -2 }} /> {d.meals} meals</span>
+              <span><I.clock size={13} style={{ verticalAlign: -2 }} /> {d.expires}</span>
             </div>
             <button style={{ ...btnSolid(t), width: "100%", marginTop: 16, padding: "9px 0" }}
-              onClick={() => pushToast(`Request sent for "${d.name}" — awaiting donor confirmation.`)}>
-              Request Food
-            </button>
+              onClick={() => pushToast(`Request sent for "${d.name}" — awaiting donor confirmation.`)}>Request Food</button>
           </Card>
         ))}
         {filtered.length === 0 && <div style={{ color: t.textMuted, fontSize: 13.5 }}>No donations match your filters.</div>}
@@ -973,11 +949,9 @@ function NGOTrack() {
           {stages.map((s, i) => (
             <React.Fragment key={s}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: "0 0 auto" }}>
-                <div style={{
-                  width: 30, height: 30, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
-                  background: i <= current ? t.green : t.card, border: `1px solid ${i <= current ? t.green : t.border}`,
-                }}>
-                  {i <= current ? <CheckCircle2 size={15} color="#fff" /> : <Circle size={15} color={t.textMuted} />}
+                <div style={{ width: 30, height: 30, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center",
+                  background: i <= current ? t.green : t.card, border: `1px solid ${i <= current ? t.green : t.border}` }}>
+                  {i <= current ? <I.checkCircle size={15} color="#fff" /> : <I.circle size={15} color={t.textMuted} />}
                 </div>
                 <span style={{ fontSize: 11, color: i <= current ? t.text : t.textMuted, marginTop: 6, textAlign: "center", width: 74 }}>{s}</span>
               </div>
@@ -985,10 +959,8 @@ function NGOTrack() {
             </React.Fragment>
           ))}
         </div>
-        <div style={{
-          background: t.greenSoft, borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 10,
-        }}>
-          <Truck size={18} color={t.green} />
+        <div style={{ background: t.greenSoft, borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+          <I.truck size={18} color={t.green} />
           <span style={{ fontSize: 13, color: t.text }}>Volunteer is 12 minutes away from pickup location.</span>
         </div>
       </Card>
@@ -1006,12 +978,9 @@ function NGOHistory() {
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 520 }}>
             <thead>
               <tr style={{ textAlign: "left", fontSize: 12, color: t.textMuted }}>
-                <th style={{ padding: "8px 10px" }}>ID</th>
-                <th style={{ padding: "8px 10px" }}>Food</th>
-                <th style={{ padding: "8px 10px" }}>Donor</th>
-                <th style={{ padding: "8px 10px" }}>Meals</th>
-                <th style={{ padding: "8px 10px" }}>Date</th>
-                <th style={{ padding: "8px 10px" }}>Status</th>
+                <th style={{ padding: "8px 10px" }}>ID</th><th style={{ padding: "8px 10px" }}>Food</th>
+                <th style={{ padding: "8px 10px" }}>Donor</th><th style={{ padding: "8px 10px" }}>Meals</th>
+                <th style={{ padding: "8px 10px" }}>Date</th><th style={{ padding: "8px 10px" }}>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -1042,11 +1011,11 @@ function NGOWishlist() {
   return (
     <>
       <DashHeader title="Wishlist" subtitle="Get notified the moment these become available." />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }} className="fb-cards-grid-2">
+      <div className="fb-cards-grid-2" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 14 }}>
         {wish.map((w) => (
           <Card key={w.name}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Star size={17} color={t.orange} fill={t.orange} />
+              <I.star size={17} color={t.orange} fill={t.orange} />
               <div style={{ fontWeight: 700, color: t.text }}>{w.name}</div>
             </div>
             <div style={{ fontSize: 12.5, color: t.textMuted, marginTop: 8 }}>{w.note}</div>
@@ -1064,14 +1033,10 @@ function NGONotifications() {
       <DashHeader title="Notifications" subtitle="Everything happening with your requests." />
       <Card style={{ maxWidth: 620 }}>
         {NOTIFICATIONS.map((n, i) => (
-          <div key={n.id} style={{
-            display: "flex", gap: 12, padding: "13px 0", borderTop: i > 0 ? `1px solid ${t.border}` : "none",
-          }}>
-            <div style={{
-              width: 34, height: 34, borderRadius: 10, background: t.greenSoft, display: "flex", alignItems: "center",
-              justifyContent: "center", flexShrink: 0,
-            }}>
-              <Bell size={15} color={t.green} />
+          <div key={n.id} style={{ display: "flex", gap: 12, padding: "13px 0", borderTop: i > 0 ? `1px solid ${t.border}` : "none" }}>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: t.greenSoft, display: "flex", alignItems: "center",
+              justifyContent: "center", flexShrink: 0 }}>
+              <I.bell size={15} color={t.green} />
             </div>
             <div>
               <div style={{ fontSize: 13.5, color: t.text }}>{n.text}</div>
@@ -1087,16 +1052,16 @@ function NGONotifications() {
 function NGODashboard() {
   const [tab, setTab] = useState("nearby");
   const items = [
-    { key: "nearby", label: "Nearby Donations", icon: MapPin },
-    { key: "track", label: "Track Pickup", icon: Truck },
-    { key: "history", label: "Donation History", icon: History },
-    { key: "wishlist", label: "Wishlist", icon: Star },
-    { key: "notifications", label: "Notifications", icon: Bell },
+    { key: "nearby", label: "Nearby Donations", icon: I.mapPin },
+    { key: "track", label: "Track Pickup", icon: I.truck },
+    { key: "history", label: "Donation History", icon: I.history },
+    { key: "wishlist", label: "Wishlist", icon: I.star },
+    { key: "notifications", label: "Notifications", icon: I.bell },
   ];
   return (
     <div style={{ display: "flex" }}>
       <Sidebar items={items} active={tab} setActive={setTab} />
-      <div style={{ flex: 1, padding: "26px 28px", minWidth: 0 }}>
+      <div style={{ flex: 1, padding: "26px 28px", minWidth: 0 }} className="fb-fade-in" key={tab}>
         {tab === "nearby" && <NGONearby />}
         {tab === "track" && <NGOTrack />}
         {tab === "history" && <NGOHistory />}
@@ -1111,7 +1076,7 @@ function NGODashboard() {
    ROOT APP
    ========================================================= */
 
-export default function FoodBridgeApp() {
+function FoodBridgeApp() {
   const [dark, setDark] = useState(false);
   const [view, setView] = useState("landing");
   const [role, setRole] = useState(null);
@@ -1124,51 +1089,30 @@ export default function FoodBridgeApp() {
   };
 
   const t = dark ? THEME.dark : THEME.light;
-
   const ctx = { t, dark, setDark, view, setView, role, setRole, toasts, pushToast };
 
   return (
     <AppCtx.Provider value={ctx}>
-      <div style={{
-        minHeight: "100vh", background: t.bg, color: t.text, fontFamily: "'Inter', sans-serif",
-        transition: "background .3s, color .3s",
-      }}>
-        <style>{`
-          @import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap');
-          * { box-sizing: border-box; }
-          body { margin: 0; }
-          input:focus, textarea:focus { border-color: ${t.green} !important; }
-          ::selection { background: ${t.greenSoft}; }
-          @media (max-width: 860px) {
-            .fb-nav-links { display: none !important; }
-            .fb-hero-grid { grid-template-columns: 1fr !important; }
-            .fb-stats-grid { grid-template-columns: repeat(2,1fr) !important; }
-            .fb-steps-grid { grid-template-columns: repeat(2,1fr) !important; }
-            .fb-role-grid { grid-template-columns: repeat(2,1fr) !important; }
-            .fb-cards-grid { grid-template-columns: repeat(2,1fr) !important; }
-            .fb-cards-grid-2 { grid-template-columns: 1fr !important; }
-            .fb-analytics-grid { grid-template-columns: 1fr !important; }
-            .fb-form-grid { grid-template-columns: 1fr !important; }
-            .fb-sidebar { width: 70px !important; }
-            .fb-sidebar span { display: none; }
-            .fb-hide-sm { display: none !important; }
-          }
-        `}</style>
+      <div style={{ minHeight: "100vh", background: t.bg, color: t.text, fontFamily: "'Inter', sans-serif", transition: "background .3s, color .3s" }}>
         <Navbar />
         <Toasts />
-        <AnimatePresence mode="wait">
-          <motion.div key={view} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-            {view === "landing" && <Landing />}
-            {view === "login" && <Login />}
-            {view === "register" && <Register />}
-            {view === "forgot" && <Forgot />}
-            {view === "otp" && <OTP />}
-            {view === "roleselect" && <RoleSelect />}
-            {view === "donor" && <DonorDashboard />}
-            {view === "ngo" && <NGODashboard />}
-          </motion.div>
-        </AnimatePresence>
+        <div key={view} className="fb-fade-in">
+          {view === "landing" && <Landing />}
+          {view === "login" && <Login />}
+          {view === "register" && <Register />}
+          {view === "forgot" && <Forgot />}
+          {view === "otp" && <OTP />}
+          {view === "roleselect" && <RoleSelect />}
+          {view === "donor" && <DonorDashboard />}
+          {view === "ngo" && <NGODashboard />}
+        </div>
       </div>
     </AppCtx.Provider>
   );
 }
+
+ReactDOM.createRoot(document.getElementById("root")).render(<FoodBridgeApp />);
+
+</script>
+</body>
+</html>
